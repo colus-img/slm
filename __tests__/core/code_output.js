@@ -89,6 +89,15 @@ describe("Code output", () => {
 		);
 	});
 
+	test("render with backslash end without preceding space", async () => {
+		await assertHtml(
+			template,
+			["- var variable = 1 +\\", "      2", "= variable"],
+			"3",
+			{},
+		);
+	});
+
 	test("render multi line code", async () => {
 		await assertHtml(
 			template,
