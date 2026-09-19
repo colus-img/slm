@@ -133,6 +133,21 @@ app.set('view engine', 'slm');
 app.engine('slm', slm.__express);
 ```
 
+コンストラクタレベルのオプションを指定して初期化する場合は、共有の
+`slm.__express` ではなく独立したエンジンを生成します:
+
+```javascript
+app.engine('slm', slm.createExpressEngine({ format: 'html' }));
+```
+
+`createExpressEngine` の呼び出しごとに独立したエンジン (独自のコンパイル
+キャッシュ付き) が返るため、複数のアプリ間で干渉しません。コンパイルに
+影響するオプション (`format`、`mergeAttrs`、`helpersName` 等) は
+`res.render` ごとに渡すこともできます。唯一の例外は `attrDelims` で、
+コンストラクタ専用のままです。Express の予約キー (`settings`、`cache`、
+`_locals`) がテンプレートのモデルデータに混入することはありません。
+(`expressOpts` は `createExpressEngine` の非推奨の別名として残されています。)
+
 ## Ruby Slimとの違い
 
 [Ruby Slim](http://slim-lang.com/)をすでにご存知の場合、Slm-neoとの主な違いは以下の通りです。

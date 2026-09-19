@@ -132,6 +132,22 @@ app.set('view engine', 'slm');
 app.engine('slm', slm.__express);
 ```
 
+To initialize the engine with constructor-level options, create an
+isolated engine instead of using the shared `slm.__express`:
+
+```javascript
+app.engine('slm', slm.createExpressEngine({ format: 'html' }));
+```
+
+Each call to `createExpressEngine` returns an independent engine with
+its own compilation cache, so multiple apps never interfere with each
+other. Compile-affecting options (`format`, `mergeAttrs`, `helpersName`,
+etc.) can also be passed per `res.render` call. The only exception is
+`attrDelims`, which remains constructor-only. Express reserved keys
+(`settings`, `cache`, `_locals`) are never passed to the template as
+model data. (`expressOpts` is kept as a deprecated alias of
+`createExpressEngine`.)
+
 ## Differences from Ruby Slim
 
 If you already know [Ruby Slim](http://slim-lang.com/), here are the key differences in Slm-neo:
