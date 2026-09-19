@@ -131,6 +131,49 @@ describe("Html attribtues", () => {
 		);
 	});
 
+	test("attributes are sorted by default", () => {
+		assertHtml(
+			template,
+			['div id="a" class="b" data-x="1" Test it'],
+			'<div class="b" data-x="1" id="a">Test it</div>',
+			{},
+		);
+	});
+
+	test("sortAttrs false keeps written order per render call", () => {
+		assertHtml(
+			template,
+			['div id="a" class="b" data-x="1" Test it'],
+			'<div id="a" class="b" data-x="1">Test it</div>',
+			{ sortAttrs: false },
+		);
+	});
+
+	test("sortAttrs true sorts explicitly", () => {
+		assertHtml(
+			template,
+			['div id="a" class="b" data-x="1" Test it'],
+			'<div class="b" data-x="1" id="a">Test it</div>',
+			{ sortAttrs: true },
+		);
+	});
+
+	test("constructor sortAttrs false is overridden per render call", () => {
+		const tmpl = new Template(VMNode, { sortAttrs: false });
+		assertHtml(
+			tmpl,
+			['div id="a" class="b" data-x="1" Test it'],
+			'<div id="a" class="b" data-x="1">Test it</div>',
+			{},
+		);
+		assertHtml(
+			tmpl,
+			['div id="a" class="b" data-x="1" Test it'],
+			'<div class="b" data-x="1" id="a">Test it</div>',
+			{ sortAttrs: true },
+		);
+	});
+
 	test("custom attribute delimiters", () => {
 		assertHtml(
 			htmlTemplate,

@@ -86,6 +86,7 @@ You can pass an options object as an argument to `renderAsync`/`render`.
 | **`useCache`** | Set to `false` to disable the internal compilation cache. (Default: `true`) |
 | **`attrDelims`** | Customize attribute delimiters. Default: `{ '(': ')', '[': ']' }`. Constructor-only (`new Template(VM, options)`); ignored when passed to `render`/`compile`. |
 | **`mergeAttrs`** | Define how attributes are merged. Default: `{ class: ' ' }`. Can be passed per `render`/`compile` call (falls back to the constructor value). A per-call value replaces the default entirely instead of being merged with it. |
+| **`sortAttrs`** | Sort tag attributes alphabetically. Default: `true`. Set to `false` (like Slim's `:sort_attrs => false`) to keep the written order. Can be passed per `render`/`compile` call (falls back to the constructor value). |
 | **`format`** | Output format: `xhtml` (default) or `html`. In `html` mode, void elements are not self-closed with `/`. Can be passed per `render`/`compile` call (falls back to the constructor value). |
 | **`autoDestructuring`** | Automatically destructure top-level data variables, enabling you to omit the `this.` prefix. (Default: `true`) |
 | **`destructuringExclude`** | Array of string identifier names to explicitly exclude from auto-destructuring. |

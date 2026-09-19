@@ -86,6 +86,7 @@ p = upper(page.title)
 | **`useCache`** | コンパイル済みのキャッシュを無効にする場合は`false`を設定。（デフォルト: `true`） |
 | **`attrDelims`** | 属性のデリミタをカスタマイズ。デフォルト: `{ '(': ')', '[': ']' }`。コンストラクタ専用 (`new Template(VM, options)`)。`render`/`compile` に渡しても無視されます。 |
 | **`mergeAttrs`** | 属性の結合方法を定義。デフォルト: `{ class: ' ' }`。`render`/`compile` ごとに渡せます (未指定時はコンストラクタ値)。渡した値はデフォルトとマージされず、丸ごと置換されます。 |
+| **`sortAttrs`** | タグ中の属性をアルファベット順にソートします。デフォルト: `true`。Slim の `:sort_attrs => false` と同様、`false` で記述順を維持します。`render`/`compile` ごとに渡せます (未指定時はコンストラクタ値)。 |
 | **`format`** | 出力形式:`xhtml`(デフォルト)または`html`。`html`モードでは空要素が`/`で閉じられません。`render`/`compile` ごとに渡せます (未指定時はコンストラクタ値)。 |
 | **`autoDestructuring`** | データの分割代入を自動で行い、`this.`を省略して変数にアクセスできるようにします。（デフォルト: `true`） |
 | **`destructuringExclude`** | 自動分割代入から除外する識別子名の配列。 |
