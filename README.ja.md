@@ -303,6 +303,24 @@ container.slm
 	== content()
 ```
 
+##### テキストファイルの読み込み
+
+`include` を使うと、外部ファイルをテンプレートとしてコンパイルせず
+生テキストのまま埋め込めます。パスは `partial` と同様、現在の
+テンプレートファイルを基準に解決されます。JSON-LD のような SEO 用
+データに便利です:
+
+```slim
+script type="application/ld+json"
+	== include('ld.json')
+```
+
+`include` は素の文字列を返すため、`== include(...)` で生出力、
+`= include(...)` で HTML エスケープあり出力になります。存在しない・
+読めないファイルは `partial` と同様に例外を投げます。Node.js と
+Deno で利用可能です (Deno では `--allow-read` が必要)。
+ブラウザビルドでは利用できません。
+
 ##### Mixins(再利用可能なブロック)
 
 同一テンプレート内でブロックを再利用するために使用します。

@@ -302,7 +302,23 @@ container.slm
 .wrapper
 	== content()
 ```
- 
+
+##### Including raw text files
+
+Use `include` to embed an external file as raw text without compiling
+it as a template. The path is resolved relative to the current template
+file, like `partial`. Useful for SEO data such as JSON-LD:
+
+```slim
+script type="application/ld+json"
+	== include('ld.json')
+```
+
+`include` returns a plain string: `== include(...)` outputs it raw,
+while `= include(...)` HTML-escapes it. Missing or unreadable files
+throw an error, consistent with `partial`. Available in Node.js and
+Deno (Deno requires `--allow-read`); not available in browser builds.
+
 ##### Mixins (Reusable Blocks)
  
 Mixins are used to define reusable blocks within the same template.
