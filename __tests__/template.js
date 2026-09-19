@@ -15,4 +15,54 @@ describe("Template", () => {
 		tmpl.exec("p", { useCache: false }, vm);
 		expect(vm._load).toBe(vm._loadWithoutCache);
 	});
+
+	describe("per-call options", () => {
+		it("applies format per render call", async () => {
+			const tmpl = new Template(VMNode);
+			expect(tmpl.render("br", {})).toBe("<br />");
+			expect(tmpl.render("br", {}, { format: "html" })).toBe("<br>");
+			expect(await tmpl.renderAsync("br", {}, { format: "html" })).toBe(
+				"<br>",
+			);
+			// Constructor default is unchanged by per-call overrides
+			expect(tmpl.render("br", {})).toBe("<br />");
+		});
+
+		it("applies constructor format as default", () => {
+			const tmpl = new Template(VMNode, { format: "html" });
+			expect(tmpl.render("br", {})).toBe("<br>");
+		});
+
+		it("resolves helpersName per render call", () => {
+			const tmpl = new Template(VMNode);
+			const model = {
+				title: "hi",
+				myhelpers: { upper: (v) => v.toUpperCase() },
+			};
+			expect(
+				tmpl.render("p = upper(title)", model, { helpersName: "myhelpers" }),
+			).toBe("<p>HI</p>");
+		});
+
+		it("resolves constructor helpersName as default", () => {
+			const tmpl = new Template(VMNode, { helpersName: "myhelpers" });
+			const model = {
+				title: "hi",
+				myhelpers: { upper: (v) => v.toUpperCase() },
+			};
+			expect(tmpl.render("p = upper(title)", model, {})).toBe("<p>HI</p>");
+		});
+
+		it("applies mergeAttrs per render call", () => {
+			const tmpl = new Template(VMNode);
+			expect(
+				tmpl.render("#alpha id=\"beta\" Test it", {}, {
+					mergeAttrs: { class: " ", id: "-" },
+				}),
+			).toBe('<div id="alpha-beta">Test it</div>');
+			expect(() => tmpl.render("#alpha id=\"beta\" Test it", {})).toThrow(
+				"Multiple id attributes specified",
+			);
+		});
+	});
 });

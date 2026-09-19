@@ -84,12 +84,12 @@ You can pass an options object as an argument to `renderAsync`/`render`.
 | **`filename`** | The name of the template file. Used for error reporting and resolving relative paths (like `partial` or `extend`). |
 | **`basePath`** | The root directory for resolving templates. Highly recommended when using `partial` or `extend`. |
 | **`useCache`** | Set to `false` to disable the internal compilation cache. (Default: `true`) |
-| **`attrDelims`** | Customize attribute delimiters. Default: `{ '(': ')', '[': ']' }` |
-| **`mergeAttrs`** | Define how attributes are merged. Default: `{ class: ' ' }` |
-| **`format`** | Output format: `xhtml` (default) or `html`. In `html` mode, void elements are not self-closed with `/`. |
+| **`attrDelims`** | Customize attribute delimiters. Default: `{ '(': ')', '[': ']' }`. Constructor-only (`new Template(VM, options)`); ignored when passed to `render`/`compile`. |
+| **`mergeAttrs`** | Define how attributes are merged. Default: `{ class: ' ' }`. Can be passed per `render`/`compile` call (falls back to the constructor value). A per-call value replaces the default entirely instead of being merged with it. |
+| **`format`** | Output format: `xhtml` (default) or `html`. In `html` mode, void elements are not self-closed with `/`. Can be passed per `render`/`compile` call (falls back to the constructor value). |
 | **`autoDestructuring`** | Automatically destructure top-level data variables, enabling you to omit the `this.` prefix. (Default: `true`) |
 | **`destructuringExclude`** | Array of string identifier names to explicitly exclude from auto-destructuring. |
-| **`helpersName`** | The name of the object containing helper functions within the model. Default is `helpers`. Auto-destructuring allows access without the prefix. |
+| **`helpersName`** | The name of the object containing helper functions within the model. Default is `helpers`. Auto-destructuring allows access without the prefix. Can be passed per `render`/`compile` call (falls back to the constructor value). |
 | **`contentName`** | The name of the content property within the model. Default is `content`. When not using layout functions (`extend()`), it can be accessed via `content()`. |
 | **`require`** | A custom `require` function to load modules within templates. Available in ESM/Deno environments. |
 

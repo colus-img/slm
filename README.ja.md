@@ -84,12 +84,12 @@ p = upper(page.title)
 | **`filename`** | テンプレートのファイル名。エラー報告や相対パスの解決（`partial`や`extend`）に使用されます。 |
 | **`basePath`** | テンプレート解決のルートディレクトリ。`partial`や`extend`を使用する場合は指定を強く推奨します。 |
 | **`useCache`** | コンパイル済みのキャッシュを無効にする場合は`false`を設定。（デフォルト: `true`） |
-| **`attrDelims`** | 属性のデリミタをカスタマイズ。デフォルト: `{ '(': ')', '[': ']' }` |
-| **`mergeAttrs`** | 属性の結合方法を定義。デフォルト: `{ class: ' ' }` |
-| **`format`** | 出力形式:`xhtml`(デフォルト)または`html`。`html`モードでは空要素が`/`で閉じられません。 |
+| **`attrDelims`** | 属性のデリミタをカスタマイズ。デフォルト: `{ '(': ')', '[': ']' }`。コンストラクタ専用 (`new Template(VM, options)`)。`render`/`compile` に渡しても無視されます。 |
+| **`mergeAttrs`** | 属性の結合方法を定義。デフォルト: `{ class: ' ' }`。`render`/`compile` ごとに渡せます (未指定時はコンストラクタ値)。渡した値はデフォルトとマージされず、丸ごと置換されます。 |
+| **`format`** | 出力形式:`xhtml`(デフォルト)または`html`。`html`モードでは空要素が`/`で閉じられません。`render`/`compile` ごとに渡せます (未指定時はコンストラクタ値)。 |
 | **`autoDestructuring`** | データの分割代入を自動で行い、`this.`を省略して変数にアクセスできるようにします。（デフォルト: `true`） |
 | **`destructuringExclude`** | 自動分割代入から除外する識別子名の配列。 |
-| **`helpersName`** | model内のhelpers関数群の名前を登録します。デフォルトは`helpers`で、自動分割代入により`this.helpers.myFilter`が`this.helpers.`を省略して`myFilter`でアクセス可能になります。 |
+| **`helpersName`** | model内のhelpers関数群の名前を登録します。デフォルトは`helpers`で、自動分割代入により`this.helpers.myFilter`が`this.helpers.`を省略して`myFilter`でアクセス可能になります。`render`/`compile` ごとに渡せます (未指定時はコンストラクタ値)。 |
 | **`contentName`** | model内のcontentプロパティの名前を登録します。デフォルトは`content`で、slm-neoのレイアウト機能（`extend()`）を使用しない場合、`content()`でアクセス可能になります。 |
 | **`require`** | テンプレート内でモジュールをロードするためのカスタム`require`関数。ESM/Deno環境で利用できます。 |
 
