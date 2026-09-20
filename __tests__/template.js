@@ -21,9 +21,7 @@ describe("Template", () => {
 			const tmpl = new Template(VMNode);
 			expect(tmpl.render("br", {})).toBe("<br />");
 			expect(tmpl.render("br", {}, { format: "html" })).toBe("<br>");
-			expect(await tmpl.renderAsync("br", {}, { format: "html" })).toBe(
-				"<br>",
-			);
+			expect(await tmpl.renderAsync("br", {}, { format: "html" })).toBe("<br>");
 			// Constructor default is unchanged by per-call overrides
 			expect(tmpl.render("br", {})).toBe("<br />");
 		});
@@ -56,11 +54,15 @@ describe("Template", () => {
 		it("applies mergeAttrs per render call", () => {
 			const tmpl = new Template(VMNode);
 			expect(
-				tmpl.render("#alpha id=\"beta\" Test it", {}, {
-					mergeAttrs: { class: " ", id: "-" },
-				}),
+				tmpl.render(
+					'#alpha id="beta" Test it',
+					{},
+					{
+						mergeAttrs: { class: " ", id: "-" },
+					},
+				),
 			).toBe('<div id="alpha-beta">Test it</div>');
-			expect(() => tmpl.render("#alpha id=\"beta\" Test it", {})).toThrow(
+			expect(() => tmpl.render('#alpha id="beta" Test it', {})).toThrow(
 				"Multiple id attributes specified",
 			);
 		});

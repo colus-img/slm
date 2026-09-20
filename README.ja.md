@@ -422,7 +422,7 @@ DenoまたはNode.jsを使用して、ブラウザ用バンドルを自分でビ
 
 Denoを使用する場合（推奨）
 ```bash
-denotask build
+deno task build
 ```
 
 Node.jsを使用する場合

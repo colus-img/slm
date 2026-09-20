@@ -22,12 +22,12 @@ jobs:
       - name: Prepare Deployment
         run: |
           mkdir public
-          cp playground/index.html public/
+          cp playground/index.html playground/preview.html public/
           cp -r dist public/
-          # Fix path in index.html for root deployment
-          # In playground/index.html, path is "../dist/slm-browser.js"
+          # Fix path in html files for root deployment
+          # In playground/, path is "../dist/slm-browser.js"
           # In gh-pages root, it should be "dist/slm-browser.js"
-          sed -i 's/\.\.\/dist/dist/g' public/index.html
+          sed -i 's/\.\.\/dist/dist/g' public/index.html public/preview.html
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3

@@ -204,7 +204,7 @@ describe("SLM core Express integration", () => {
 
 	test("engines with different options do not interfere", (done) => {
 		jest.spyOn(FS, "readFile").mockImplementation((path, encoding, cb) => {
-			cb(null, "#alpha id=\"beta\" Test it");
+			cb(null, '#alpha id="beta" Test it');
 		});
 		const dashEngine = slm.createExpressEngine({
 			mergeAttrs: { class: " ", id: "-" },
@@ -217,9 +217,7 @@ describe("SLM core Express integration", () => {
 				defaultEngine("ids.slm", {}, (err2) => {
 					try {
 						expect(err2).toBeInstanceOf(Error);
-						expect(err2.message).toContain(
-							"Multiple id attributes specified",
-						);
+						expect(err2.message).toContain("Multiple id attributes specified");
 						done();
 					} catch (e) {
 						done(e);
