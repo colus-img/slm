@@ -93,7 +93,7 @@
 			color: #2c3e50;
 		}
 
-		.error {
+		#output.error {
 			color: #e74c3c;
 			background: #fdeaea;
 			border-color: #fadbd8;
@@ -135,34 +135,62 @@ p Slm-neo is a modern template language.
 		Automatic rendering every 300ms. Context: <code>{ name: "User", showDetails: true }</code>
 	</div>
 
-	<!-- Script path is now relative to playground/ -->
-	<script src="dist/slm-browser.js"></script>
+	<!-- Template code executes inside this sandboxed iframe (opaque origin),
+	     isolated from the page. Output is passed back as a string. -->
+	<iframe id="renderer" src="preview.html" sandbox="allow-scripts" style="display: none;"
+		title="Slm-neo template renderer"></iframe>
+
 	<script>
 		var input = document.getElementById("input");
 		var output = document.getElementById("output");
-		var options = { filename: "playground.slm" };
-		var model = { name: "User", showDetails: true };
+		var renderer = document.getElementById("renderer");
 		var oldContent = "";
+		var nextId = 0;
+		var latestId = -1;
+		var rendererReady = false;
+
+		function showResult(html, isError) {
+			output.textContent = html;
+			output.classList.toggle('error', !!isError);
+		}
+
+		window.addEventListener("message", function (event) {
+			// Only accept results from our renderer iframe.
+			if (event.source !== renderer.contentWindow) return;
+			var data = event.data;
+			if (!data || data.type !== "slm-rendered") return;
+			// Drop out-of-order responses from earlier keystrokes.
+			if (data.id < latestId) return;
+			latestId = data.id;
+			if (data.error) {
+				showResult("Error: " + data.error, true);
+			} else {
+				showResult(data.html, false);
+			}
+		});
 
 		function render() {
 			var content = input.value;
 			if (content === oldContent) return;
 			oldContent = content;
+			if (!rendererReady) return;
 
-			try {
-				var html = Slm.render(content, model, options);
-				// Insert newline between tags for better readability
-				html = html.replace(/></g, ">\n<");
-				output.textContent = html;
-				output.classList.remove('error');
-			} catch (e) {
-				output.textContent = "Error: " + e.message;
-				output.classList.add('error');
-			}
+			var id = nextId++;
+			latestId = id;
+			renderer.contentWindow.postMessage(
+				{ type: "slm-render", id: id, content: content },
+				"*",
+			);
 		}
 
 		input.addEventListener('input', render);
-		render(); // Initial render
+		// Wait for the sandboxed renderer before the initial render.
+		// Resetting oldContent renders whatever was typed meanwhile.
+		renderer.addEventListener('load', function () {
+			rendererReady = true;
+			oldContent = "";
+			render();
+		});
 	</script>
 </body>
 

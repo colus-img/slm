@@ -147,6 +147,7 @@ var Slm = (() => {
     this._content = this.content.bind(this);
     this._extend = this.extend.bind(this);
     this._partial = this.partial.bind(this);
+    this._include = this.include.bind(this);
     this._mixin = this.mixin.bind(this);
     this._yield = this.yieldBlock.bind(this);
   };
@@ -201,6 +202,21 @@ var Slm = (() => {
     this.filename = stashedFilename;
     this.res = stashedResult;
     return res;
+  };
+  VMProto.include = function(path) {
+    path = this._resolvePath(path);
+    const cacheKey = `text:${path}`;
+    if (this._load === VMProto._loadWithCache && this._cache[cacheKey] !== void 0) {
+      return this._cache[cacheKey];
+    }
+    const text = this._readText(path);
+    if (this._load === VMProto._loadWithCache) {
+      this._cache[cacheKey] = text;
+    }
+    return text;
+  };
+  VMProto._readText = function() {
+    throw new Error("include() is not available in this environment");
   };
   VMProto.content = function(...args) {
     const [name, second, third] = args;
@@ -511,17 +527,28 @@ return ${callMethod || "exps"};}`;
   var slm_default = Slm;
 
   // lib/filters/attr_merge.js
-  function AttrMerge(mergeAttrs) {
+  function AttrMerge(mergeAttrs, sortAttrs) {
     this._mergeAttrs = mergeAttrs;
+    this._sortAttrs = sortAttrs;
   }
   var p4 = AttrMerge.prototype = new slm_default();
+  p4._effectiveMergeAttrs = function() {
+    return this.options && this.options.mergeAttrs || this._mergeAttrs;
+  };
+  p4._effectiveSortAttrs = function() {
+    if (this.options && this.options.sortAttrs !== void 0) {
+      return this.options.sortAttrs;
+    }
+    return this._sortAttrs !== void 0 ? this._sortAttrs : true;
+  };
   p4.on_html_attrs = function(exps) {
+    const mergeAttrs = this._effectiveMergeAttrs();
     const names = [], values = {};
     for (let i = 2, l = exps.length; i < l; i++) {
       const attr = exps[i];
       const name = attr[2].toString(), val = attr[3];
       if (values[name]) {
-        if (!this._mergeAttrs[name]) {
+        if (!mergeAttrs[name]) {
           throw new Error(`Multiple ${name} attributes specified`);
         }
         values[name].push(val);
@@ -530,14 +557,17 @@ return ${callMethod || "exps"};}`;
         names.push(name);
       }
     }
-    names.sort();
-    return this._merge(names, values);
+    if (this._effectiveSortAttrs() !== false) {
+      names.sort();
+    }
+    return this._merge(names, values, mergeAttrs);
   };
-  p4._merge = function(names, values) {
+  p4._merge = function(names, values, mergeAttrs) {
+    mergeAttrs = mergeAttrs || this._effectiveMergeAttrs();
     const attrs = [];
     for (let i = 0, il = names.length; i < il; i++) {
       const name = names[i];
-      const value = values[name], delimiter = this._mergeAttrs[name];
+      const value = values[name], delimiter = mergeAttrs[name];
       if (delimiter && value.length > 1) {
         let all = false;
         const exp = ["multi"];
@@ -587,9 +617,12 @@ return ${callMethod || "exps"};}`;
     this._removeEmptyAttrs = removeEmptyAttrs;
   }
   AttrRemove.prototype = new slm_default();
+  AttrRemove.prototype._effectiveRemoveEmptyAttrs = function() {
+    return this.options && this.options.mergeAttrs || this._removeEmptyAttrs;
+  };
   AttrRemove.prototype.on_html_attr = function(exps) {
     const name = exps[2], value = exps[3];
-    if (this._removeEmptyAttrs[name.toString()] === void 0) {
+    if (this._effectiveRemoveEmptyAttrs()[name.toString()] === void 0) {
       return slm_default.prototype.on_html_attr.call(this, exps);
     }
     if (this._isContainNonEmptyStatic(value)) {
@@ -672,10 +705,13 @@ return ${callMethod || "exps"};}`;
     this._mergeAttrs = mergeAttrs;
   }
   var p6 = CodeAttributes.prototype = new slm_default();
+  p6._effectiveMergeAttrs = function() {
+    return this.options && this.options.mergeAttrs || this._mergeAttrs;
+  };
   p6.on_html_attrs = p6._shiftAndCompileMulti;
   p6.on_html_attr = function(exps) {
     const name = exps[2], value = exps[3];
-    if (value[0] === "slm" && value[1] === "attrvalue" && !this._mergeAttrs[name]) {
+    if (value[0] === "slm" && value[1] === "attrvalue" && !this._effectiveMergeAttrs()[name]) {
       const escape2 = value[2], code = value[3];
       switch (code) {
         case "true":
@@ -716,7 +752,7 @@ return ${callMethod || "exps"};}`;
   };
   p6.on_slm_attrvalue = function(exps) {
     const escape2 = exps[2], code = exps[3];
-    const delimiter = this._mergeAttrs[this._attr];
+    const delimiter = this._effectiveMergeAttrs()[this._attr];
     if (delimiter) {
       const tmp = this._uniqueName();
       if (this.options.useAsync) {
@@ -930,8 +966,8 @@ return ${callMethod || "exps"};}`;
   p9.use = function(filter) {
     this._chain.push(filter);
   };
-  p9.exec = function(src2, options) {
-    let res = src2;
+  p9.exec = function(src, options) {
+    let res = src;
     for (let i = 0, li = this._chain.length; i < li; i++) {
       res = this._chain[i].exec(res, options);
     }
@@ -974,6 +1010,17 @@ return ${callMethod || "exps"};}`;
     this._jsWrapper = ["\n//<![CDATA[\n", "\n//]]>\n"];
   }
   var p11 = Fast.prototype = new html_default();
+  p11.exec = function(exp, options) {
+    this._activeFormat = options && options.format || this._format || "xhtml";
+    try {
+      return html_default.prototype.exec.call(this, exp);
+    } finally {
+      this._activeFormat = null;
+    }
+  };
+  p11._effectiveFormat = function() {
+    return this._activeFormat || this._format;
+  };
   p11.on_html_doctype = function(exps) {
     let type = exps[2];
     const html = "<!DOCTYPE html>";
@@ -1001,13 +1048,13 @@ return ${callMethod || "exps"};}`;
     let m, str;
     m = /^xml(\s+(.+))?$/.exec(type);
     if (m) {
-      if (this._format === "html") {
+      if (this._effectiveFormat() === "html") {
         throw new Error("Invalid xml directive in html mode");
       }
       const w = this._attrQuote;
       str = `<?xml version=${w}1.0${w} encoding=${w}${m[2] || "utf-8"}${w} ?>`;
     } else {
-      str = DOCTYPES[this._format][type];
+      str = DOCTYPES[this._effectiveFormat()][type];
       if (!str) {
         throw new Error(`Invalid doctype ${type}`);
       }
@@ -1031,12 +1078,12 @@ return ${callMethod || "exps"};}`;
   };
   p11.on_html_tag = function(exps) {
     const name = exps[2].toString(), attrs = exps[3], content = exps[4];
-    const closed = !content || this._isEmptyExp(content) && (this._format === "xml" || this._autoclose.includes(name));
+    const closed = !content || this._isEmptyExp(content) && (this._effectiveFormat() === "xml" || this._autoclose.includes(name));
     const res = [
       "multi",
       ["static", `<${name}`],
       this.compile(attrs),
-      ["static", `${closed && this._format !== "html" ? " /" : ""}>`]
+      ["static", `${closed && this._effectiveFormat() !== "html" ? " /" : ""}>`]
     ];
     if (content) {
       res.push(this.compile(content));
@@ -1049,7 +1096,7 @@ return ${callMethod || "exps"};}`;
   p11.on_html_attrs = p11._shiftAndCompileMulti;
   p11.on_html_attr = function(exps) {
     const name = exps[2], value = exps[3];
-    if (this._format === "html" && this._isEmptyExp(value)) {
+    if (this._effectiveFormat() === "html" && this._isEmptyExp(value)) {
       return ["static", ` ${name}`];
     }
     return [
@@ -1691,7 +1738,7 @@ The first text line defines the necessary text indentation.${inTag ? "\nAre you 
     while (m = nextLineRe.exec(brokenLine)) {
       this._expectNextLine();
       if (m[0] === "\\") {
-        brokenLine = brokenLine.slice(0, brokenLine.length - 2);
+        brokenLine = brokenLine.slice(0, brokenLine.length - 1);
       }
       brokenLine += `
 ${this._line}`;
@@ -1705,7 +1752,7 @@ ${this._line}`;
       m = nextLineRe.exec(this._line);
       if (m) {
         if (m[0] === "\\") {
-          code += this._line.slice(0, this._line.length - 2);
+          code += this._line.slice(0, this._line.length - 1);
         } else {
           code += this._line;
         }
@@ -1878,6 +1925,7 @@ ${this._line}`;
     "content",
     "extend",
     "partial",
+    "include",
     "mixin",
     "yieldBlock",
     "j",
@@ -2056,6 +2104,7 @@ ${this._line}`;
     options.mergeAttrs = options.mergeAttrs || { class: " " };
     options.attrDelims = options.attrDelims || { "(": ")", "[": "]" };
     options.helpersName = options.helpersName || "helpers";
+    this._helpersName = options.helpersName;
     this.VM = VM2;
     this._engine = new engine_default();
     this.Embeddeds = embedded_default;
@@ -2080,7 +2129,7 @@ ${this._line}`;
       new brackets_default(),
       new identifier_collector_default(),
       new controls_default(),
-      new attr_merge_default(options.mergeAttrs),
+      new attr_merge_default(options.mergeAttrs, options.sortAttrs),
       new code_attributes_default(options.mergeAttrs),
       new attr_remove_default(options.mergeAttrs),
       new fast_default(options.format),
@@ -2098,15 +2147,15 @@ ${this._line}`;
     const engine = new this.Embeddeds.InterpolateEngine(renderer);
     this.registerEmbedded(name, engine);
   };
-  p17.render = function(src2, model, options = {}, vm = new this.VM()) {
-    return this.compile(src2, options, vm)(model, vm);
+  p17.render = function(src, model, options = {}, vm = new this.VM()) {
+    return this.compile(src, options, vm)(model, vm);
   };
-  p17.renderAsync = function(src2, model, options = {}, vm = new this.VM()) {
-    return this.compileAsync(src2, options, vm)(model, vm);
+  p17.renderAsync = function(src, model, options = {}, vm = new this.VM()) {
+    return this.compileAsync(src, options, vm)(model, vm);
   };
-  p17.compile = function(src2, options = {}, vm = new this.VM()) {
+  p17.compile = function(src, options = {}, vm = new this.VM()) {
     const syncOptions = Object.assign({}, options, { useAsync: false });
-    const fn = this.exec(src2, syncOptions, vm);
+    const fn = this.exec(src, syncOptions, vm);
     const fnWrap = (model) => {
       const res = fn.call(model, vm);
       vm.reset();
@@ -2114,16 +2163,16 @@ ${this._line}`;
     };
     return fnWrap;
   };
-  p17.compileAsync = function(src2, options = {}, vm = new this.VM()) {
+  p17.compileAsync = function(src, options = {}, vm = new this.VM()) {
     const asyncOptions = Object.assign({}, options, { useAsync: true });
-    const fn = this.exec(src2, asyncOptions, vm);
+    const fn = this.exec(src, asyncOptions, vm);
     return (model) => __async(this, null, function* () {
       const res = yield fn.call(model, vm);
       vm.reset();
       return res;
     });
   };
-  p17.exec = function(src2, options = {}, vm) {
+  p17.exec = function(src, options = {}, vm) {
     if (options.useCache !== void 0 && !options.useCache) {
       vm._load = vm._loadWithoutCache;
     }
@@ -2133,18 +2182,18 @@ ${this._line}`;
     vm.contentName = options.contentName || "content";
     vm.require = options.require || customRequire;
     vm.rebind();
-    return vm.runInContext(this.src(src2, options), vm.filename)[0];
+    return vm.runInContext(this.src(src, options), vm.filename)[0];
   };
-  p17.src = function(src2, options = {}) {
+  p17.src = function(src, options = {}) {
     options._identifiers = /* @__PURE__ */ new Set();
     options._locals = /* @__PURE__ */ new Set();
-    const compiledContent = this._engine.exec(src2, options);
+    const compiledContent = this._engine.exec(src, options);
     let header = "";
     if (options.autoDestructuring !== false && options._identifiers && options._identifiers.size > 0) {
       const rawIds = Array.from(options._identifiers);
       const ids = rawIds.filter((id) => !options._locals.has(id));
       if (ids.length > 0) {
-        const helpersName = options.helpersName || "helpers";
+        const helpersName = options.helpersName || this._helpersName;
         const mappings = ids.map((id) => `${id} = _f.${id}`).join(", ");
         header = `var _f = this.${helpersName} || {};
 var { ${mappings} } = this;
@@ -2155,7 +2204,7 @@ var { ${mappings} } = this;
       return [
         "[async function(vm) {",
         "vm.m = this;",
-        "var sp = vm.stack.length, require = vm.require, content = vm._content, extend = vm._extend, partial = vm._partial, mixin = vm._mixin, yieldBlock = vm._yield, j = vm.j;",
+        "var sp = vm.stack.length, require = vm.require, content = vm._content, extend = vm._extend, partial = vm._partial, include = vm._include, mixin = vm._mixin, yieldBlock = vm._yield, j = vm.j;",
         header,
         compiledContent,
         "vm.res=_b;return await vm.pop(sp);}]"
@@ -2164,7 +2213,7 @@ var { ${mappings} } = this;
     return [
       "[function(vm) {",
       "vm.m = this;",
-      "var sp = vm.stack.length, require = vm.require, content = vm._content, extend = vm._extend, partial = vm._partial, mixin = vm._mixin, yieldBlock = vm._yield, j = vm.j;",
+      "var sp = vm.stack.length, require = vm.require, content = vm._content, extend = vm._extend, partial = vm._partial, include = vm._include, mixin = vm._mixin, yieldBlock = vm._yield, j = vm.j;",
       header,
       compiledContent,
       "vm.res=_b;return vm.pop(sp);}]"
@@ -2194,11 +2243,13 @@ var { ${mappings} } = this;
       src += `
 //# sourceURL=${filename}`;
     }
-    return eval(src);
+    return (0, eval)(src);
   };
   p18._resolvePath = () => {
   };
-  var vm_browser_default = VMBrowser;
+  p18._readText = () => {
+    throw new Error("include() is not available in the browser environment");
+  };
 
   // lib/slm_browser.js
   var template = new template_default(VMBrowser);

@@ -124,6 +124,7 @@ var SlmVM = (() => {
     this._content = this.content.bind(this);
     this._extend = this.extend.bind(this);
     this._partial = this.partial.bind(this);
+    this._include = this.include.bind(this);
     this._mixin = this.mixin.bind(this);
     this._yield = this.yieldBlock.bind(this);
   };
@@ -178,6 +179,21 @@ var SlmVM = (() => {
     this.filename = stashedFilename;
     this.res = stashedResult;
     return res;
+  };
+  VMProto.include = function(path) {
+    path = this._resolvePath(path);
+    const cacheKey = `text:${path}`;
+    if (this._load === VMProto._loadWithCache && this._cache[cacheKey] !== void 0) {
+      return this._cache[cacheKey];
+    }
+    const text = this._readText(path);
+    if (this._load === VMProto._loadWithCache) {
+      this._cache[cacheKey] = text;
+    }
+    return text;
+  };
+  VMProto._readText = function() {
+    throw new Error("include() is not available in this environment");
   };
   VMProto.content = function(...args) {
     const [name, second, third] = args;
@@ -302,9 +318,12 @@ var SlmVM = (() => {
       src += `
 //# sourceURL=${filename}`;
     }
-    return eval(src);
+    return (0, eval)(src);
   };
   p._resolvePath = () => {
+  };
+  p._readText = () => {
+    throw new Error("include() is not available in the browser environment");
   };
   var vm_browser_default = VMBrowser;
   return __toCommonJS(vm_browser_exports);

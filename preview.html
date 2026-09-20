@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Slm-neo Playground Renderer (sandboxed)</title>
+</head>
+
+<body>
+	<!-- Script path is now relative to playground/ -->
+	<script src="dist/slm-browser.js"></script>
+	<script>
+		// Runs inside <iframe sandbox="allow-scripts"> (opaque origin):
+		// template code executes here, isolated from the parent page.
+		var options = { filename: "playground.slm" };
+		var model = { name: "User", showDetails: true };
+
+		window.addEventListener("message", function (event) {
+			var data = event.data;
+			if (!data || data.type !== "slm-render") return;
+			var html;
+			try {
+				html = Slm.render(data.content, model, options);
+				// Insert newline between tags for better readability
+				html = html.replace(/></g, ">\n<");
+				event.source.postMessage(
+					{ type: "slm-rendered", id: data.id, html: html },
+					"*",
+				);
+			} catch (e) {
+				event.source.postMessage(
+					{ type: "slm-rendered", id: data.id, error: e.message },
+					"*",
+				);
+			}
+		});
+	</script>
+</body>
+
+</html>
