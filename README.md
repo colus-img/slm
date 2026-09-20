@@ -1,6 +1,10 @@
-# Slm-neo
+# slm-neo
 
-Slm-neo is a modern template language for JavaScript (Node.js/Deno). It is a port of [Slim](http://slim-lang.com/) but slimmer :)
+**Write Elegantly. Run Supercharged.**
+
+slm-neo is a modern template language for generating HTML with concise syntax.
+
+It is a modernized and optimized version of [slm](https://github.com/slm-lang/slm), a JavaScript port of Ruby's [Slim](http://slim-lang.com/), with additional features for modern JavaScript environments.
 
 [**🚀 Try it in the Online Playground!**](https://colus-img.github.io/slm-neo/)
 
@@ -8,31 +12,37 @@ Slm-neo is a modern template language for JavaScript (Node.js/Deno). It is a por
 
 ## Features
 
-- **Async/Await Support**: Native support for `await` within templates.
-- **Modern JavaScript**: ESM-first, ES6+ standards.
-- **Cross-platform**: Works seamlessly on both Node.js and Deno.
-- **Elegant syntax**: Indentation-based nesting, derived from Ruby Slim, for concise syntax without closing tags.
-- **Helper Pipeline Syntax**: Effortless function application via Slm-neo's unique pipeline notation.
-- **Safety**: Automatic HTML escaping by default.
-- **Performance**: High performance with minimal dependencies.
+- **Elegant Syntax**
+	- Complex HTML nesting is represented as a minimal, hierarchical structure using indentation. Slim-derived transparent syntax lets you grasp the overall structure at a glance.
+- **Modern JavaScript**
+	- ESM-first, ES6+ compliant, supports both Deno and Node.js, with Async/Await support.
+- **Helper Pipeline Syntax**
+	- Apply helper functions using a pipeline syntax similar to Nunjucks and Liquid.
+- **Secure Zero Dependencies**
+	- No runtime dependencies, eliminating the risk of supply chain attacks.
+- **Performance**
+	- Fast rendering with unnecessary code stripped away.
 
-## Usage
+## Install
 
-Install Slm-neo directly from GitHub:
+Install slm-neo directly from GitHub
 
-```bash
-npm install colus-img/slm-neo
+npm:
+```bash:npm
+npm i colus-img/slm-neo
 ```
 
-For Deno:
+pnpm:
+```bash:pnpm
+pnpm add github:colus-img/slm-neo
+```
 
-```javascript
+Deno:
+```javascript:JavaScript
 import slm from "https://raw.githubusercontent.com/colus-img/slm-neo/main/lib/slm.js";
 ```
 
-### Rendering Slm Code
-
-When using `renderAsync` or `compileAsync`, you can use `async/await` within your templates. For cases where no asynchronous functions are used, synchronous `render` and `compile` methods are also available.
+## Usage
 
 ```javascript
 import slm from 'slm-neo';
@@ -53,11 +63,13 @@ const html2 = await template(model);
  
 console.log(html2); // <p>Async Content</p>
 ```
+When using `renderAsync` or `compileAsync`, you can use `async/await` within your templates. For cases where no asynchronous functions are used, synchronous and more faster `render` and `compile` methods are also available.
 
 #### model
+
 The argument of `renderAsync`/`render` passes the data used in the template. Data can be accessed directly by name. Additionally, helper functions registered in an object specified by the `helpersName` option can also be accessed directly by name.
 
-Example usage:
+Example model usage:
 
 ```javascript
 const model = {
@@ -77,22 +89,22 @@ p = upper(page.title)
 
 #### options
 
-You can pass an options object as an argument to `renderAsync`/`render`.
+##### Per-call options
+You can pass these as an options object to `renderAsync`/`render` and `compileAsync`/`compile`.
 
-| Option | Description |
-| :--- | :--- |
-| **`filename`** | The name of the template file. Used for error reporting and resolving relative paths (like `partial` or `extend`). |
-| **`basePath`** | The root directory for resolving templates. Highly recommended when using `partial` or `extend`. |
-| **`useCache`** | Set to `false` to disable the internal compilation cache. (Default: `true`) |
-| **`attrDelims`** | Customize attribute delimiters. Default: `{ '(': ')', '[': ']' }`. Constructor-only (`new Template(VM, options)`); ignored when passed to `render`/`compile`. |
-| **`mergeAttrs`** | Define how attributes are merged. Default: `{ class: ' ' }`. Can be passed per `render`/`compile` call (falls back to the constructor value). A per-call value replaces the default entirely instead of being merged with it. |
-| **`sortAttrs`** | Sort tag attributes alphabetically. Default: `true`. Set to `false` (like Slim's `:sort_attrs => false`) to keep the written order. Can be passed per `render`/`compile` call (falls back to the constructor value). |
-| **`format`** | Output format: `xhtml` (default) or `html`. In `html` mode, void elements are not self-closed with `/`. Can be passed per `render`/`compile` call (falls back to the constructor value). |
-| **`autoDestructuring`** | Automatically destructure top-level data variables, enabling you to omit the `this.` prefix. (Default: `true`) |
-| **`destructuringExclude`** | Array of string identifier names to explicitly exclude from auto-destructuring. |
-| **`helpersName`** | The name of the object containing helper functions within the model. Default is `helpers`. Auto-destructuring allows access without the prefix. Can be passed per `render`/`compile` call (falls back to the constructor value). |
-| **`contentName`** | The name of the content property within the model. Default is `content`. When not using layout functions (`extend()`), it can be accessed via `content()`. |
-| **`require`** | A custom `require` function to load modules within templates. Available in ESM/Deno environments. |
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| **`filename`** | - | The name of the template file. Used for error reporting and resolving relative paths. Required when referencing files with relative paths |
+| **`basePath`** | - | The root directory for resolving absolute paths in layout features. Required when referencing files with absolute paths |
+| **`useCache`** | `true` | Set to `false` to disable the cache of compiled templates |
+| **`mergeAttrs`** | `{ class: ' ' }` | Define how class/id attributes are merged. A passed value replaces the default instead of being merged with it. E.g. `{ class: ' ', id: '-' }` |
+| **`sortAttrs`** | `true` | Sort tag attributes alphabetically. Set to `false` to keep the written order |
+| **`format`** | `xhtml` | Output format. Can be changed to `html`. In `html` mode, void elements are not self-closed with `/` |
+| **`autoDestructuring`** | `true` | Automatically destructure data so variables can be accessed without the `this.` prefix |
+| **`destructuringExclude`** | `[]` | Array of string identifier names to explicitly exclude from auto-destructuring |
+| **`helpersName`** | `helpers` | The name of the object containing helper functions within the model. Combined with auto-destructuring, `this.helpers.myFilter` becomes accessible as `myFilter` |
+| **`contentName`** | `content` | The name of the content property within the model. When not using layout features, `this.content` becomes accessible via `content()` |
+| **`require`** | - | A custom `require` function to load modules within templates. Available in ESM/Deno environments |
 
 Example: with options
 
@@ -118,6 +130,27 @@ const html = await slm.renderAsync(src, model, { require: customRequire });
 // Inside your .slm template:
 // - const os = require('node:os')
 // p Platform: ${os.platform()}
+```
+
+##### Constructor options
+
+In addition to the per-call options above, the constructor accepts
+the following option.
+
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| **`attrDelims`** | `{ '(': ')', '[': ']' }` | Customize attribute delimiters. Constructor-only |
+
+Example: with constructor options
+
+```javascript
+import slm from 'slm-neo';
+import VMNode from 'slm-neo/lib/vm_node.js';
+
+const template = new slm.Template(VMNode, {
+  mergeAttrs: { class: ' ', id: '-' },
+});
+const html = await template.renderAsync(src, model, options);
 ```
 
 ### Configure to work with ExpressJS
@@ -151,7 +184,7 @@ model data. (`expressOpts` is kept as a deprecated alias of
 
 ## Differences from Ruby Slim
 
-If you already know [Ruby Slim](http://slim-lang.com/), here are the key differences in Slm-neo:
+If you're already familiar with [Slim](http://slim-lang.com/), you'll find that slm-neo's HTML generation syntax is almost identical, while its logic is significantly different because it is JavaScript-based. The main differences are as follows:
 
 - **JavaScript-based Logic**: Use JavaScript for control flow and expressions.
   - `- if items.length` (instead of Ruby's `- if items.any?`)
@@ -165,25 +198,25 @@ If you already know [Ruby Slim](http://slim-lang.com/), here are the key differe
 - **Pipeline Syntax**: Use `|` within `${}` for intuitive function chaining.
 	- `p Hello ${ name | upper }`
 - **Layouts**: Use `partial('name')` instead of `render 'name'`, and `content()` instead of `yield`.
-- **No Built-in Pretty Print**: Slm-neo focuses on speed and simplicity. It does not include an HTML formatter. Use external tools like [Prettier](https://prettier.io/) if you need formatted HTML.
+- **No Built-in Pretty Print**: slm-neo does not include an HTML formatter. Because it focuses on speed and simplicity.  Use external tools like [Prettier](https://prettier.io/) if you need formatted HTML.
 
 ## Syntax Reference
 
-Slm-neo inherits core syntax from [Slim](http://slim-lang.com/), including indentation-based nesting, tag shortcuts (`#`, `.`), and line indicators (`|`, `-`, `=`, `==`).
+slm-neo inherits core syntax from [Slim](http://slim-lang.com/), including indentation-based nesting, tag shortcuts (`#`, `.`), and line indicators (`|`, `-`, `=`, `==`).
 
-### JavaScript Expressions
+### Logic and Expressions
 
 All logic and expressions are written in JavaScript. Also, you can write more concisely using slm's unique notation.
 
 #### Auto-destructuring
 
-By default, slm-neo automatically destructures the top-level properties of `this` at the start of the rendering function. This allows you to access properties directly without the `this.` prefix.
+By default, slm-neo automatically destructures the top-level properties of `this` at the beginning of the rendering function. This allows you to access properties without the `this.` prefix, unlike standard JavaScript.
 
-> **Note**: Auto-destructuring evaluates top-level properties of `this` at the start of the rendering function. For dynamic getters or properties whose values change during the rendering cycle, place them in a nested object or use the `this.` prefix explicitly (e.g. `this.dynamicValue`).
+> **Note**: Auto-destructuring evaluates the properties directly under `this` at the beginning of the rendering function. For dynamic getters or properties whose values may change during rendering cycle, either explicitly access them using the `this.` prefix, such as `this.dynamicValue`, or nest the property at the second level or deeper in the data model.
 
 #### Control Flow
  
-Blocks are defined by indentation. JavaScript syntax is supported natively. Parentheses `()` for keywords like `if`, `else if`, `for`, `while`, `switch`, and `catch` can be omitted.
+Blocks are defined by indentation, and standard JavaScript syntax can be used as-is. As a slm-neo specific shorthand, the `()` following `if`, `else if`, `for`, `while`, `switch`, and `catch` can be omitted.
  
 ```slim
 - if isAdmin
@@ -219,10 +252,10 @@ Blocks are defined by indentation. JavaScript syntax is supported natively. Pare
 - `a class=["btn", "btn-primary"]`: Arrays are automatically space-merged.
 
 #### Helper Pipeline Syntax
- 
-Supports chaining via `|` inside `${ ... }` interpolation blocks.
- 
-**Auto Async Support**: Pipelines automatically handle `await` for each step when using `renderAsync`.
+
+slm-neo supports helper pipeline syntax in the form `${ argument | helperName }`.
+
+**Automatic Async Support:** When using `renderAsync`, asynchronous helper functions are automatically handled in the pipeline. There is no need to write `await` for each individual step.
  
 ```slim
 p ${title | upper}
@@ -303,22 +336,6 @@ container.slm
 	== content()
 ```
 
-##### Including raw text files
-
-Use `include` to embed an external file as raw text without compiling
-it as a template. The path is resolved relative to the current template
-file, like `partial`. Useful for SEO data such as JSON-LD:
-
-```slim
-script type="application/ld+json"
-	== include('ld.json')
-```
-
-`include` returns a plain string: `== include(...)` outputs it raw,
-while `= include(...)` HTML-escapes it. Missing or unreadable files
-throw an error, consistent with `partial`. Available in Node.js and
-Deno (Deno requires `--allow-read`); not available in browser builds.
-
 ##### Mixins (Reusable Blocks)
  
 Mixins are used to define reusable blocks within the same template.
@@ -344,7 +361,7 @@ Mixins are used to define reusable blocks within the same template.
  
 ##### Custom Block Helpers (Shortcodes)
  
-When using an output block with an indented body, Slm-neo internally appends a callback function to the last argument.
+When using an output block with an indented body, slm-neo internally appends a callback function to the last argument.
 slm-neo provides a `yieldBlock` function to resolve this callback synchronously or asynchronously. Executing this function returns the rendered HTML string of the indented block.
  
 ```slim
@@ -377,9 +394,33 @@ export const mySection = function(title, cb) {
 };
 ```
 
+##### Including raw text files
+
+Use `include` to embed an external file as raw text without compiling
+it as a template. `== include(...)` outputs it raw, while `= include(...)` HTML-escapes it.
+
+It can also be used to load SEO-related data, such as JSON-LD.
+
+```slim
+script type="application/ld+json"
+	== include('ld.json')
+```
+
+#### Notes on external file loading
+
+Keep the following in mind when loading external files with layout
+features such as `partial()` or `include()`:
+- Available in Node.js and Deno (Deno requires `--allow-read`).
+  Not available in browser builds
+- Missing or unreadable files throw an error
+- Path resolution: relative paths are resolved against the `filename`
+  option; absolute paths against the `basePath` option
+- Omitted extension: if the given file name contains no `.`, a file
+  with `.slm` appended is loaded
+
 ## Browser Usage
 
-Slm-neo provides two builds for the browser, both located in the `dist/` directory.
+slm-neo provides two builds for the browser, both located in the `dist/` directory.
 
 ### Building from Source
 
@@ -433,7 +474,7 @@ const compiledSrc = slm.template.src('h1 Hello ${name}');
 
 ## License
 
-Slm-neo is released under the [MIT license](http://www.opensource.org/licenses/MIT).
+slm-neo is released under the [MIT license](http://www.opensource.org/licenses/MIT).
 
 ## Acknowledgments
  
@@ -444,7 +485,6 @@ This project is a modernized fork of the original [slm](https://github.com/slm-l
 - **Yury Korolev** (https://github.com/yury), for the original [slm](https://github.com/slm-lang/slm)
 - **AnjLab** (http://anjlab.com), for a great original [slm-lang](https://github.com/slm-lang) team
 - **ngsctt** (https://github.com/ngsctt), for [slm-mod](https://github.com/ngsctt/slm-mod) and inspiring the modernization of the Slm engine
-
 - **Andrew Stone** (https://github.com/stonean), for [Slim](https://github.com/slim-template/slim)
 - **Magnus Holm** (https://github.com/judofyr), for [Temple](https://github.com/judofyr/temple)
 - **Daniel Mendler** (https://github.com/minad), for maintenance of both

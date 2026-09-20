@@ -1,36 +1,48 @@
-# Slm-neo
+# slm-neo
 
-Slm-neoは、JavaScript(Node.js/Deno)用のモダンなテンプレート言語です。Rubyの[Slim](http://slim-lang.com/)をJSに移植したもので、さらにスリム化されています :)
+**Write Elegantly. Run Supercharged.**
+
+slm-neoは、HTMLを簡潔に記述できるJavaScript製高速テンプレート言語です。
+
+Rubyの[Slim](http://slim-lang.com/)をJSに移植した[slm](https://github.com/slm-lang/slm)をモダンJS環境へ最適化し、現代的な機能を追加しました。
 
 [**🚀 オンライン・プレイグラウンドで試す！**](https://colus-img.github.io/slm-neo/)
 
+[English](README.md) | [日本語](README.ja.md)
+
 ## 特徴
 
-- **Async/Awaitサポート**: テンプレート内で`await`をネイティブにサポート。
-- **モダンJavaScript**: ESMファースト、ES6+準拠。
-- **クロスプラットフォーム**: Node.jsとDenoの両方でシームレスに動作。
-- **エレガントな構文**: Ruby Slim由来のインデントによる入れ子構造を採用し、閉じタグのない簡潔な構文。
-- **ヘルパーパイプライン構文**: ヘルパー関数をslm-neo独自のパイプライン記法で手軽に適用できます。
-- **安全性**: デフォルトで自動HTMLエスケープ。
-- **パフォーマンス**: 依存関係を最小限に抑えた高速なレンダリング。
+- **エレガントな構文**
+	- 複雑なHTMLのネスト構造をインデントによる階層構造でミニマルに可視化。Slim由来のひと目で全体像を把握できる透過的な構文。
+- **モダンJavaScript**
+	- ESMファースト、ES6+準拠、Deno/Node.js両対応、Async/Awaitサポート
+- **ヘルパーパイプライン構文**
+	- ヘルパー関数をNunjucksやLiquidに似たパイプライン記法で適用可能
+- **安全なゼロ・ディペンデンシー**
+	- 実行時のランタイム依存なし、サプライチェーン攻撃のリスクを排除
+- **パフォーマンス**
+	- 無駄なコードを排除した高速レンダリング
 
-## 使い方
+## インストール
 
-直接GitHubからインストールできます:
+GitHubから直接インストールできます
 
-```bash
-npm install colus-img/slm-neo
+npm:
+```bash:npm
+npm i colus-img/slm-neo
 ```
 
-Denoの場合:
+pnpm:
+```bash:pnpm
+pnpm add github:colus-img/slm-neo
+```
 
-```javascript
+Deno:
+```javascript:JavaScript
 import slm from "https://raw.githubusercontent.com/colus-img/slm-neo/main/lib/slm.js";
 ```
 
-### slmコードをレンダリングする
-
-`renderAsync`か`compileAsync`を使用した場合、テンプレート内で`async/await`が利用可能です。テンプレート内で非同期関数を使用しない場合は、同期的な`render`と`compile`メソッドも利用可能です。
+## 使い方
 
 ```javascript
 import slm from 'slm-neo';
@@ -51,6 +63,7 @@ const html2 = await template(model);
 
 console.log(html2); // <p>Async Content</p>
 ```
+`renderAsync`/`compileAsync`を使用した場合、テンプレート内で`async/await`が利用可能です。テンプレート内で非同期関数を使用しない場合は、同期的でより高速な`render`と`compile`メソッドが利用可能です。
 
 #### model
 
@@ -75,26 +88,26 @@ p = upper(page.title)
 / → <p>HELLO</p>
 ```
 
-#### options
+#### オプション
 
-`renderAsync`/`render`の引数として、オプションオブジェクトを渡すことができます。
+##### per-callオプション
+`renderAsync`/`render`、`compileAsync`/`compile`使用時にオプションとして渡すことができます。
 
-| オプション | 説明 |
-| :--- | :--- |
-| **`filename`** | テンプレートのファイル名。エラー報告や相対パスの解決（`partial`や`extend`）に使用されます。 |
-| **`basePath`** | テンプレート解決のルートディレクトリ。`partial`や`extend`を使用する場合は指定を強く推奨します。 |
-| **`useCache`** | コンパイル済みのキャッシュを無効にする場合は`false`を設定。（デフォルト: `true`） |
-| **`attrDelims`** | 属性のデリミタをカスタマイズ。デフォルト: `{ '(': ')', '[': ']' }`。コンストラクタ専用 (`new Template(VM, options)`)。`render`/`compile` に渡しても無視されます。 |
-| **`mergeAttrs`** | 属性の結合方法を定義。デフォルト: `{ class: ' ' }`。`render`/`compile` ごとに渡せます (未指定時はコンストラクタ値)。渡した値はデフォルトとマージされず、丸ごと置換されます。 |
-| **`sortAttrs`** | タグ中の属性をアルファベット順にソートします。デフォルト: `true`。Slim の `:sort_attrs => false` と同様、`false` で記述順を維持します。`render`/`compile` ごとに渡せます (未指定時はコンストラクタ値)。 |
-| **`format`** | 出力形式:`xhtml`(デフォルト)または`html`。`html`モードでは空要素が`/`で閉じられません。`render`/`compile` ごとに渡せます (未指定時はコンストラクタ値)。 |
-| **`autoDestructuring`** | データの分割代入を自動で行い、`this.`を省略して変数にアクセスできるようにします。（デフォルト: `true`） |
-| **`destructuringExclude`** | 自動分割代入から除外する識別子名の配列。 |
-| **`helpersName`** | model内のhelpers関数群の名前を登録します。デフォルトは`helpers`で、自動分割代入により`this.helpers.myFilter`が`this.helpers.`を省略して`myFilter`でアクセス可能になります。`render`/`compile` ごとに渡せます (未指定時はコンストラクタ値)。 |
-| **`contentName`** | model内のcontentプロパティの名前を登録します。デフォルトは`content`で、slm-neoのレイアウト機能（`extend()`）を使用しない場合、`content()`でアクセス可能になります。 |
-| **`require`** | テンプレート内でモジュールをロードするためのカスタム`require`関数。ESM/Deno環境で利用できます。 |
+| オプション | デフォルト | 説明 |
+| :--- | :--- | :--- |
+| **`filename`** | - | テンプレートのファイル名。エラー報告やレイアウト機能の相対パスの解決に使われる。相対パスによるファイル指定を使う場合は必須 |
+| **`basePath`** | - | レイアウト機能での絶対パス解決時のルートディレクトリ。絶対パスによるファイル指定を使う場合は必須 |
+| **`useCache`** | `true` | `false`にするとコンパイル済みのキャッシュを無効にする |
+| **`mergeAttrs`** | `{class:' '}`| class/id属性の結合方法を定義。渡した値はデフォルトとマージされず置換される。例`{class:' ',id:'-'}` |
+| **`sortAttrs`** | `true` | タグ中の属性をアルファベット順にソートする。`false` の場合、記述順を維持する |
+| **`format`** | `xhtml` | 出力形式。`html`に変更可能。`html`では空要素が`/`で閉じられない |
+| **`autoDestructuring`** | `true` | データの分割代入を自動で行い、`this.`を省略して変数にアクセスできるようにする |
+| **`destructuringExclude`** | `[]` | 自動分割代入から除外する識別子名の配列 |
+| **`helpersName`** | `helpers` | model内のhelpers関数群の名前を登録する。デフォルトでは、自動分割代入と合わせて`this.helpers.myFilter`に`myFilter`でアクセス可能になる |
+| **`contentName`** | `content` | model内のcontentプロパティの名前を登録する。デフォルトでは、slm-neoのレイアウト機能を使用しない場合に、`this.content`に`content()`でアクセス可能になる |
+| **`require`** | - | テンプレート内でモジュールをロードするためのカスタム`require`関数。ESM/Deno環境で利用できます。 |
 
-optionsの使用例: 
+オプション使用例: 
 
 ```javascript
 const options = {
@@ -114,11 +127,30 @@ import { createRequire } from 'node:module';
 const customRequire = createRequire(import.meta.url);
 
 const html = await slm.renderAsync(src, model, { require: customRequire });
+
+// .slm テンプレート内:
+// - const os = require('node:os')
+// p Platform: ${os.platform()}
 ```
-.slm テンプレート内
-```slim
-- const os = require('node:os')
-p Platform: ${os.platform()}
+
+##### コンストラクタオプション
+
+コンストラクタでは上記のper-callオプションに加え下記のオプションが使用可能。
+
+| オプション | デフォルト | 説明 |
+| :--- | :--- | :--- |
+| **`attrDelims`** | `{'(':')','[':']'}` | 属性のデリミタをカスタマイズ。コンストラクタ専用 |
+
+コンストラクタオプション使用例: 
+
+```javascript
+import slm from 'slm-neo';
+import VMNode from 'slm-neo/lib/vm_node.js';
+
+const template = new slm.Template(VMNode, {
+  mergeAttrs: { class: ' ', id: '-' },
+});
+const html = await template.renderAsync(src, model, options);
 ```
 
 ### ExpressJSとの連携
@@ -151,7 +183,7 @@ app.engine('slm', slm.createExpressEngine({ format: 'html' }));
 
 ## Ruby Slimとの違い
 
-[Ruby Slim](http://slim-lang.com/)をすでにご存知の場合、Slm-neoとの主な違いは以下の通りです。
+[Slim](http://slim-lang.com/)をすでにご存知の場合、slm-neoのHTML生成構文自体はほとんど同じですが、ロジックはJavaScriptベースで大きく異なります。主な違いは以下の通りです。
 
 - **JavaScriptベースのロジック**: 制御フローや式にJavaScriptを使用します。
 	- `- if items.length` (Rubyの`- if items.any?`に相当)
@@ -165,25 +197,25 @@ app.engine('slm', slm.createExpressEngine({ format: 'html' }));
 - **パイプライン記法**: `${}`内で`|`を使って直感的にヘルパー関数を繋げられます。
 	- `p Hello ${ name | upper }`
 - **レイアウト機能**: `render 'name'`の代わりに`partial('name')`を、`yield`の代わりに`content()`を使用します。
-- **HTML整形機能非搭載**: Slm-neoはレンダリング速度とコアエンジンの「スリムさ」を重視しています。HTML整形機能は含まれていません。整形が必要な場合は[Prettier](https://prettier.io/)等のツールを併用してください。
+- **HTML整形機能非搭載**: HTML整形機能は含まれていません。レンダリング速度とコアエンジンの「スリムさ」を重視しているためです。整形が必要な場合は[Prettier](https://prettier.io/)等の外部ツールを併用してください。
 
 ## 構文リファレンス
 
-Slm-neoは、インデントによる入れ子、タグのショートカット（`#`, `.`）、行インジケーター（`|`, `-`, `=`, `==`）など、[Slim](http://slim-lang.com/)のコア構文を継承しています。
+slm-neoは、インデントによる入れ子、タグのショートカット（`#`, `.`）、行インジケーター（`|`, `-`, `=`, `==`）など、[Slim](http://slim-lang.com/)のコア構文を継承しています。
 
-### JavaScript式
+### ロジックと式
 
-すべてのロジックと式はJavaScriptで記述します。また、slm独自の記法でより簡潔に記述することもできます。
+すべてのロジックと式はJavaScriptで記述します。slm-neo独自の記法でより簡潔に記述できることもあります。
 
 #### 自動分割代入
 
-デフォルトでは、slm-neoはレンダリング関数の開始時に`this`のトップレベルプロパティを自動的に分割代入します。これにより、`this.`プレフィックスなしでプロパティにアクセスできます。
+デフォルトでは、slm-neoはレンダリング関数の開始時に`this`のトップレベルプロパティを自動的に分割代入します。これにより、JS標準と違い、`this.`プレフィックスなしでプロパティにアクセスできます。
 
-> **注意点**: 自動分割代入はレンダリング関数の開始時に`this`直下のプロパティを評価します。動的なゲッターやレンダリング途中で値が変わるプロパティについては、第二階層以下にネストするか、`this`の省略を使用せず、明示的に`this.dynamicValue`のように記述してください。
+> **注意点**: 自動分割代入はレンダリング関数の開始時に`this`直下のプロパティを評価します。動的なゲッターやレンダリング途中で値が変わるプロパティについては、`this`の省略を使用せず明示的に`this.dynamicValue`のように記述するか、モデルの第二階層以下にネストして使用してください。
 
 #### 制御フロー
 
-ブロックはインデントで定義します。JavaScript構文がそのまま使えます。また、`if`, `else if`, `for`, `while`, `switch`, `catch` の直後の`()`は省略可能です。
+ブロックはインデントで定義します。JavaScript構文がそのまま使えます。また、slm-neo独自の略記法として、`if`, `else if`, `for`, `while`, `switch`, `catch` の直後の`()`は省略可能です。
 
 ```slim
 - if isAdmin
@@ -201,22 +233,22 @@ Slm-neoは、インデントによる入れ子、タグのショートカット�
 
 `=`・`==`：JavaScriptによる出力行
 
-- `p = user.name`: エスケープされた出力。
-- `p == raw`: エスケープなしの出力。
+- `p = user.name`: エスケープされた出力
+- `p == raw`: エスケープなしの出力
 
 `${}`：テキスト中の補完出力
 
-- `${title}`: エスケープされた補間出力。
-- `${=rawHtml}`: エスケープなしの補間出力。
+- `${title}`: エスケープされた補間出力
+- `${=rawHtml}`: エスケープなしの補間出力
 
 #### 属性値
 
-- `a href=target.url`: シンプルなJS式。
-- `a(href=url)`: pugのように属性を括弧で囲むことも可能。
-- `div class=(active ? "on" : "off")`: スペースを含む式には括弧が必要。
-- `div class="${active ? 'on' : 'off'}"`: 補完出力を使用することも可能。
-- `input type="checkbox" checked=true`: 真偽値による論理（`true`/`false`/`null`/`undefined`をサポート）。
-- `a class=["btn", "btn-primary"]`: 配列は自動的にスペースで結合されます。
+- `a href=target.url`: シンプルなJS式
+- `a(href=url)`: pugのように属性を括弧で囲むことも可能
+- `div class=(active ? "on" : "off")`: スペースを含む式には括弧が必要
+- `div class="${active ? 'on' : 'off'}"`: 補完出力を使用することも可能
+- `input type="checkbox" checked=true`: 真偽値による論理（`true`/`false`/`null`/`undefined`をサポート）
+- `a class=["btn", "btn-primary"]`: 配列は自動的にスペースで結合される
 
 #### ヘルパーパイプライン記法
 
@@ -276,7 +308,7 @@ p この内容はレイアウトのcontent()ブロックに挿入されます。
 
 #### パーシャル
 
-`partial`を使って外部のサブテンプレートをレンダリングします。
+`partial()`を使って外部のサブテンプレートをレンダリングします。
 
 ##### 基本的な使い方
 
@@ -303,25 +335,7 @@ container.slm
 	== content()
 ```
 
-##### テキストファイルの読み込み
-
-`include` を使うと、外部ファイルをテンプレートとしてコンパイルせず
-生テキストのまま埋め込めます。パスは `partial` と同様、現在の
-テンプレートファイルを基準に解決されます。JSON-LD のような SEO 用
-データに便利です:
-
-```slim
-script type="application/ld+json"
-	== include('ld.json')
-```
-
-`include` は素の文字列を返すため、`== include(...)` で生出力、
-`= include(...)` で HTML エスケープあり出力になります。存在しない・
-読めないファイルは `partial` と同様に例外を投げます。Node.js と
-Deno で利用可能です (Deno では `--allow-read` が必要)。
-ブラウザビルドでは利用できません。
-
-##### Mixins(再利用可能なブロック)
+##### Mixins（再利用可能なブロック）
 
 同一テンプレート内でブロックを再利用するために使用します。
 
@@ -344,9 +358,9 @@ Deno で利用可能です (Deno では `--allow-read` が必要)。
 
 > **注意点**: ミクシン引数（例: `this.user`）にアクセスする際は、常に `this.` プレフィックスが必要です。一方でミクシン外のコンテキスト変数（例: `systemStatus`）には `this` なしでそのままアクセスできます。
 
-##### カスタムブロックヘルパー(Shortcodes)
+##### カスタムブロックヘルパー（Shortcodes）
 
-インデントされたボディを持つ出力ブロックを使用すると、Slm-neoは内部的に引数の最後にコールバック関数を追加します。
+インデントされたボディを持つ出力ブロックを使用すると、slm-neoは内部的に引数の最後にコールバック関数を追加します。
 slm-neoはこのコールバック関数を同期・非同期にかかわらず解決する`yieldBlock`関数を提供しています。この関数を実行すると、インデントブロックのレンダリング結果（HTML文字列）が返されます。
 
 ```slim
@@ -354,7 +368,7 @@ slm-neoはこのコールバック関数を同期・非同期にかかわらず�
 	p ネストされたブロックの内容
 ```
 
-ヘルパー関数の定義(外部ファイル)
+ヘルパー関数の定義（外部ファイル）
 
 ```javascript
 import slm from 'slm-neo';
@@ -377,12 +391,30 @@ export const mySection = function(title, cb) {
     return slm.safe(html);
   });
 };
-
 ```
+
+##### テキストファイルの読み込み
+
+`include()` を使って、外部ファイルをテンプレートとしてコンパイルせず生テキストのまま埋め込むことが可能です。`== include(...)` で生出力、`= include(...)` で HTMLエスケープあり出力になります。
+
+JSON-LDのようなSEO用データの読み込みといった用途でも使えます
+
+```slim
+script type="application/ld+json"
+	== include('ld.json')
+```
+
+#### 外部ファイル読み込み時の注意点
+
+レイアウト機能の`partial()`や`include()`などで外部ファイルを読み込む際は以下にご注意ください。
+- Node.jsとDenoで利用可能です (Denoでは`--allow-read`が必要)。ブラウザビルドでは利用できません
+- 存在しない・読めないファイルを指定した場合は例外を投げます
+- パスの解決：記述されたパスが相対パスの場合、オプションの`filename`を基準に解決されます。絶対パスの場合、オプションの`basePath`を基準に解決されます
+- 拡張子の省略：記述されたファイル名に`.`がない場合`.slm`を追加した名前のファイルが読み込まれます
 
 ## ブラウザでの利用
 
-Slm-neoはブラウザ向けに2種類のビルドを`dist/`ディレクトリに提供しています。
+slm-neoはブラウザ向けに2種類のビルドを`dist/`ディレクトリに提供しています。
 
 ### ソースからのビルド
 
@@ -399,7 +431,7 @@ npm install
 node build.js
 ```
 
-### `slm-browser.js`(フルバージョン)
+### `slm-browser.js`（フルバージョン）
 **コンパイラ**と**ランタイム**の両方を含みます。ブラウザ上で直接Slm文字列をコンパイルする場合に使用します。
 
 ```html
@@ -409,7 +441,7 @@ node build.js
 </script>
 ```
 
-### `slm-vm-browser.js`(ランタイムのみ)
+### `slm-vm-browser.js`（ランタイムのみ）
 **ランタイム(VM)**のみを含みます。大幅に軽量・高速で、セキュリティも向上します（`eval`を使用しません）が、テンプレートをコンパイルすることはできません。プロダクション環境ではこちらが推奨されます。
 
 #### テンプレートの事前コンパイル
@@ -436,7 +468,7 @@ const compiledSrc = slm.template.src('h1 Hello ${name}');
 
 ## ライセンス
 
-Slm-neoは[MITライセンス](http://www.opensource.org/licenses/MIT)の下で公開されています。
+slm-neoは[MITライセンス](http://www.opensource.org/licenses/MIT)の下で公開されています。
 
 ## 謝辞
 
